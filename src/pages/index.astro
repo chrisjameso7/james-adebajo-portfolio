@@ -1,0 +1,179 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile, projects, credits, education, leadership, skills, statusLabel } from '../data/site';
+
+const featured = projects.filter((p) => p.featured);
+const others = projects.filter((p) => !p.featured);
+const outlets = [...new Set(credits.map((c) => c.outlet))];
+---
+<Base title="James Adebajo" description={profile.headline}>
+  <style>
+    .hero { background: var(--sky); color: var(--sky-ink); padding-inline: max(5vw, 16px); }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 64px); align-items: end; }
+    .hero figure { margin: 0; align-self: end; }
+    .hero figure img { width: 100%; aspect-ratio: 1; object-fit: cover; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%), linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 0, #000 14%), linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%); mask-composite: intersect; }
+    .hero .copy { padding-block: clamp(40px, 5vw, 80px); }
+    .hero h1 { font-size: clamp(44px, 6.4vw, 84px); font-weight: 800; }
+    .hero .lede { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; margin-top: 20px; max-width: 34ch; font-weight: 500; }
+    .hero .intro { margin-top: 16px; max-width: 58ch; opacity: .88; }
+    .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 36px; border-top: 1px solid color-mix(in srgb, var(--sky-ink) 30%, transparent); }
+    .facts div { padding: 16px 16px 0 0; }
+    .facts strong { display: block; font-family: var(--display); font-size: clamp(30px, 3.4vw, 44px); font-weight: 800; line-height: 1; white-space: nowrap; }
+    .facts span { display: block; font-size: 14px; line-height: 1.35; margin-top: 6px; opacity: .85; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px; border-radius: 99px; font-weight: 600; text-decoration: none; border: 1.5px solid var(--sky-ink); color: var(--sky-ink); }
+    .btn.solid { background: var(--sky-ink); color: var(--sky); }
+    .btn:hover { transform: translateY(-1px); }
+    @media (max-width: 860px) {
+      .hero .wrap { grid-template-columns: minmax(0, 1fr); }
+      .hero .copy { order: -1; padding-bottom: 8px; }
+      .hero figure { max-width: 460px; }
+    }
+    @media (max-width: 520px) { .facts { grid-template-columns: minmax(0, 1fr); } .facts div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: center; padding-top: 14px; } .facts strong { font-size: 30px; } .facts span { margin: 0; } }
+  </style>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <figure><img src="./portrait.webp" width="900" height="900" alt="Painted portrait of James Adebajo in a cream polo shirt against a blue background" fetchpriority="high" /></figure>
+      <div class="copy">
+        <h1 id="hero-title">James Adebajo</h1>
+        <p class="lede">{profile.headline}</p>
+        <p class="intro">{profile.intro}</p>
+        <div class="facts">
+          {profile.facts.map((f) => <div><strong>{f.value}</strong><span>{f.label}</span></div>)}
+        </div>
+        <div class="cta">
+          <a class="btn solid" href="#work">See the work</a>
+          <a class="btn" href={`mailto:${profile.email}`}>Email me</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+    .sec-head p { max-width: 52ch; }
+    .grid-work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: clamp(20px, 2.6vw, 32px); display: flex; flex-direction: column; gap: 14px; }
+    .card.lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; background: var(--ink); color: var(--bg); border: 0; }
+    .card.lead .muted, .card.lead .stack li { color: color-mix(in srgb, var(--bg) 72%, transparent); }
+    .card.lead .stack li { border-color: color-mix(in srgb, var(--bg) 25%, transparent); }
+    .card.lead a { color: color-mix(in srgb, var(--sky) 60%, var(--bg)); }
+    .card.lead h3 { font-size: clamp(30px, 3.6vw, 46px); font-weight: 800; }
+    .card .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+    .card .more { margin-top: auto; display: flex; gap: 18px; flex-wrap: wrap; font-weight: 600; font-size: 15px; }
+    .results { display: grid; gap: 0; align-content: start; }
+    .results div { padding: 14px 0; border-top: 1px solid color-mix(in srgb, var(--bg) 20%, transparent); display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 16px; align-items: baseline; }
+    .results strong { font-family: var(--display); font-size: 28px; font-weight: 800; white-space: nowrap; }
+    @media (max-width: 900px) { .grid-work, .card.lead { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <section class="band" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="work-title">Products I’ve built</h2>
+        <p class="muted">Each one is labelled honestly: live, in a closed test, or still in development.</p>
+      </div>
+      <div class="grid-work">
+        {featured.map((p, i) => (
+          <article class={`card${i === 0 ? ' lead' : ''}`}>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="meta"><span class={`status ${p.status}`}>{statusLabel[p.status]}</span><span class="muted">{p.period}</span></div>
+              <h3>{p.title}</h3>
+              <p class="muted" style="font-weight:600">{p.role}</p>
+              <p>{p.summary}</p>
+              <ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
+              <div class="more">
+                <a href={`./work/${p.slug}.html`}>Read the case study</a>
+                {p.links.slice(0, 1).map((l) => <a href={l.href} rel="noopener">{l.label}</a>)}
+              </div>
+            </div>
+            {i === 0 && p.results && (
+              <div class="results">
+                {p.results.map((r) => <div><strong>{r.value}</strong><span>{r.label}</span></div>)}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .press { background: var(--panel); border-block: 1px solid var(--line); }
+    .press .wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: clamp(24px, 4vw, 64px); }
+    .press .outlets { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--display); font-weight: 600; font-size: 20px; }
+    .press ol { list-style: none; margin: 0; padding: 0; }
+    .press li { border-top: 1px solid var(--line); }
+    .press li:last-child { border-bottom: 1px solid var(--line); }
+    .press li a { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 5.5em; gap: 16px; padding: 14px 0; text-decoration: none; color: var(--ink); align-items: baseline; }
+    .press li a:hover .t { color: var(--link); text-decoration: underline; }
+    .press .o { font-weight: 600; }
+    .press .d { color: var(--muted); font-size: 14px; text-align: right; white-space: nowrap; }
+    @media (max-width: 860px) { .press .wrap { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 560px) { .press li a { grid-template-columns: minmax(0, 1fr) auto; } .press .t { grid-column: 1 / -1; grid-row: 2; } }
+  </style>
+  <section class="band press" id="press" aria-labelledby="press-title">
+    <div class="wrap">
+      <div>
+        <h2 id="press-title">Cited by the tech press</h2>
+        <p class="muted" style="margin-top:16px">I publish Samsung leaks and hardware analysis as Schrödinger (<a href="https://x.com/phonefuturist" rel="noopener">@phonefuturist</a>). These outlets have credited that work as their source. The devices haven’t launched yet, so treat the claims as unconfirmed until they do.</p>
+        <div class="outlets">{outlets.map((o) => <span>{o}</span>)}</div>
+      </div>
+      <ol>
+        {credits.map((c) => (
+          <li><a href={c.href} rel="noopener"><span class="o">{c.outlet}</span><span class="t">{c.title}</span><span class="d">{c.date}</span></a></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="more-title">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="more-title">Other projects</h2></div>
+      <div class="grid-work" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
+        {others.map((p) => (
+          <article class="card">
+            <div class="meta"><span class={`status ${p.status}`}>{statusLabel[p.status]}</span></div>
+            <h3>{p.title}</h3>
+            <p class="muted" style="font-size:14px">{p.role} · {p.period}</p>
+            <p>{p.summary}</p>
+            <ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
+            <div class="more">
+              <a href={`./work/${p.slug}.html`}>Details</a>
+              {p.links.slice(0, 1).map((l) => <a href={l.href} rel="noopener">{l.label}</a>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .about { border-top: 1px solid var(--line); }
+    .about .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); margin-top: 32px; }
+    .about h3 { font-size: 18px; margin-bottom: 14px; }
+    .about dl { margin: 0; }
+    .about .item { padding: 12px 0; border-top: 1px solid var(--line); }
+    .about .item b { display: block; font-weight: 600; }
+    .about .item span { display: block; color: var(--muted); font-size: 14px; }
+    @media (max-width: 860px) { .about .cols { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <section class="band about" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <h2 id="about-title">Background</h2>
+      <div class="cols">
+        <div>
+          <h3>Education</h3>
+          {education.map((e) => <div class="item"><b>{e.title}</b><span>{e.place}</span><span>{e.period} · {e.note}</span></div>)}
+        </div>
+        <div>
+          <h3>Leadership and affiliations</h3>
+          {leadership.map((e) => <div class="item"><b>{e.title}</b><span>{e.place}</span><span>{e.period}</span></div>)}
+        </div>
+        <div>
+          <h3>Skills</h3>
+          {skills.map((s) => <div class="item"><b>{s.area}</b><span>{s.items}</span></div>)}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

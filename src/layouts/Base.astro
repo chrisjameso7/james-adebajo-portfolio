@@ -1,0 +1,126 @@
+---
+import '@fontsource/schibsted-grotesk/600.css';
+import '@fontsource/schibsted-grotesk/800.css';
+import '@fontsource-variable/inter';
+import { profile } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  depth?: number;
+}
+const { title, description, depth = 0 } = Astro.props;
+// Relative prefix so the built site works from any folder or host.
+const root = depth === 0 ? './' : '../'.repeat(depth);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="claude:search" content="A personal portfolio site for a founder and product engineer. Visitors browse featured products, press credits, side projects, education and contact details. It opens with a painted portrait on a sky-blue band and uses bold grotesk headings on a warm sand background." />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={`${root}og.jpg`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href={`${root}favicon.png`} />
+    <link rel="apple-touch-icon" href={`${root}apple-touch-icon.png`} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: profile.name,
+      email: profile.email,
+      alumniOf: ['University of Lagos', 'University of the People'],
+      sameAs: profile.links.map((l) => l.href),
+    })} />
+    <style is:global>
+      /* VOICE  personal site: confident, calm, specific
+         IDEA   a tech magazine's profile spread: painted cover portrait, then a spec sheet of work
+         PICTURE the painted portrait, full height of a sky-blue band
+         COLOUR sky blue from the portrait, warm sand ground, ink, one signal red for live status
+         TYPE   Schibsted Grotesk 800 display + Inter text
+         LAYOUT laptop: portrait left in the blue band, name and facts right; phone: name, portrait, facts */
+      :root {
+        color-scheme: light dark;
+        --sky: light-dark(#77a6c4, #2c4a61);
+        --sky-ink: light-dark(#0f2231, #e9f1f7);
+        --bg: light-dark(#f2ece2, #10161c);
+        --panel: light-dark(#fbf8f3, #172029);
+        --ink: light-dark(#141a1f, #eef0f2);
+        --muted: light-dark(#5a6168, #a4acb4);
+        --line: light-dark(#d9d0c2, #2a3540);
+        --link: light-dark(#1d4f7a, #9cc6e6);
+        --live: light-dark(#d63c25, #ff7a63);
+        --display: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
+        --text: 'Inter Variable', Inter, system-ui, sans-serif;
+      }
+      :root[data-theme='light'] { color-scheme: light; }
+      :root[data-theme='dark'] { color-scheme: dark; }
+      * { box-sizing: border-box; min-width: 0; }
+      html { scroll-padding-top: 72px; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--text); overflow-x: clip; }
+      img { max-width: 100%; display: block; }
+      a { color: var(--link); text-underline-offset: 3px; }
+      a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+      h1, h2, h3 { font-family: var(--display); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; margin: 0; }
+      h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; }
+      h3 { font-size: 22px; font-weight: 600; }
+      p { margin: 0; }
+      .wrap { max-width: 1240px; margin: 0 auto; }
+      .band { padding-block: clamp(40px, 6vw, 88px); padding-inline: max(5vw, 16px); }
+      .muted { color: var(--muted); }
+      .status { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+      .status::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+      .status.live::before { background: var(--live); box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 22%, transparent); }
+      .status.closed-test::before { background: #e0a020; }
+      .stack { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+      .stack li { font-size: 13px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); }
+      .site-nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+      .site-nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px max(5vw, 16px); flex-wrap: wrap; }
+      .site-nav .brand { font-family: var(--display); font-weight: 800; font-size: 18px; color: var(--ink); text-decoration: none; }
+      .site-nav nav { display: flex; gap: 20px; flex-wrap: wrap; }
+      .site-nav nav a { color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; padding-block: 8px; }
+      .site-nav nav a:hover { color: var(--link); }
+      .foot { background: var(--sky); color: var(--sky-ink); }
+      .foot a { color: var(--sky-ink); }
+      .foot .wrap { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: end; }
+      .foot h2 { font-size: clamp(34px, 5vw, 56px); }
+      .foot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 17px; }
+      .foot .small { margin-top: 40px; font-size: 14px; opacity: .8; }
+      @media (max-width: 720px) { .foot .wrap { grid-template-columns: minmax(0, 1fr); } }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <header class="site-nav">
+      <div class="wrap">
+        <a class="brand" href={`${root}index.html`}>{profile.shortName}</a>
+        <nav aria-label="Main">
+          <a href={`${root}index.html#work`}>Work</a>
+          <a href={`${root}index.html#press`}>Press</a>
+          <a href={`${root}index.html#about`}>About</a>
+          <a href={`${root}index.html#contact`}>Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="foot band" id="contact">
+      <div class="wrap">
+        <div>
+          <h2>Building something in consumer tech? Let’s talk.</h2>
+          <p style="margin-top:16px;max-width:52ch">Open to internships, fellowships and founder programmes in consumer hardware, mobile software and developer tools.</p>
+        </div>
+        <ul>
+          <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+          <li>{profile.phone}</li>
+          {profile.links.map((l) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}
+        </ul>
+      </div>
+      <p class="wrap small">© {new Date().getFullYear()} {profile.name}. {profile.location}.</p>
+    </footer>
+  </body>
+</html>
