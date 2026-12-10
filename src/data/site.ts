@@ -46,7 +46,7 @@ export const profile = {
   ] as Link[],
   facts: [
     { value: '2,000', label: 'recurring monthly readers on PhoneFuturist' },
-    { value: '5', label: 'outlets that have cited my leaks' },
+    { value: '10', label: 'articles crediting my leaks across 5 outlets' },
     { value: '4.33', label: 'CGPA out of 5.0 at UNILAG' },
   ],
 };

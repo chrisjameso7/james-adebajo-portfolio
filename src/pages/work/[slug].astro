@@ -8,74 +8,68 @@ export function getStaticPaths() {
 const { project: p } = Astro.props;
 const i = projects.findIndex((x) => x.slug === p.slug);
 const next = projects[(i + 1) % projects.length];
-const showPress = p.slug === 'phonefuturist';
+const outlets = [...new Set(credits.map((c) => c.outlet))];
+const list = (items: string[]) => items.join(', ').replace(/, ([^,]*)$/, ' and $1');
 ---
 <Base title={`${p.title} · James Adebajo`} description={p.summary} depth={1}>
   <style>
-    .cs-hero { background: var(--sky); color: var(--sky-ink); }
-    .cs-hero a { color: var(--sky-ink); }
-    .cs-hero .wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: end; }
-    .cs-hero h1 { font-size: clamp(44px, 7vw, 92px); font-weight: 800; }
-    .cs-hero .sum { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.45; margin-top: 20px; max-width: 46ch; font-weight: 500; }
-    .cs-hero dl { margin: 0; display: grid; gap: 0; }
-    .cs-hero dl div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--sky-ink) 28%, transparent); }
-    .cs-hero dt { opacity: .75; font-size: 14px; }
-    .cs-hero dd { margin: 0; font-weight: 600; }
-    .cs-body .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(24px, 4vw, 64px); }
-    .cs-body section + section { margin-top: 0; }
-    .row { display: contents; }
-    .row h2 { font-size: clamp(24px, 2.6vw, 30px); padding-top: 28px; border-top: 1px solid var(--line); }
-    .row .body { padding-top: 28px; border-top: 1px solid var(--line); padding-bottom: 28px; }
-    .row ul { margin: 0; padding-left: 1.1em; display: grid; gap: 10px; }
-    .row p { max-width: 66ch; }
-    .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 20px; }
-    .nums strong { display: block; font-family: var(--display); font-size: clamp(30px, 3.4vw, 42px); font-weight: 800; line-height: 1; white-space: nowrap; }
-    .nums span { display: block; margin-top: 8px; color: var(--muted); font-size: 15px; }
-    .next { border-top: 1px solid var(--line); }
-    .next a { font-family: var(--display); font-size: clamp(28px, 4vw, 44px); font-weight: 800; text-decoration: none; color: var(--ink); }
-    .next a:hover { color: var(--link); }
-    @media (max-width: 760px) {
-      .cs-hero .wrap, .cs-body .wrap { grid-template-columns: minmax(0, 1fr); }
-      .row h2 { padding-bottom: 0; }
-      .row .body { border-top: 0; padding-top: 12px; }
-    }
+    .cs-hero { padding-top: clamp(56px, 8vw, 110px); padding-bottom: clamp(64px, 9vw, 120px); }
+    .cs-hero .back { font-size: 15px; }
+    .cs-hero .eyebrow { margin-top: 36px; }
+    .cs-hero h1 { font-size: clamp(52px, 9vw, 108px); letter-spacing: -0.045em; margin-top: 10px; }
+    .cs-hero .sub { margin-top: 20px; }
+    .cs-hero .links { margin-top: 26px; }
+    .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 32px; }
+    .nums strong { display: block; font-size: clamp(36px, 4.6vw, 56px); font-weight: 700; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; }
+    .nums span { display: block; margin-top: 10px; color: var(--muted); font-size: 15px; max-width: 16em; margin-inline: auto; }
+    .read { max-width: 720px; margin: 0 auto; }
+    .block + .block { margin-top: clamp(56px, 7vw, 88px); }
+    .block h2 { font-size: clamp(30px, 3.6vw, 40px); }
+    .block p, .block ul { margin-top: 18px; font-size: 19px; line-height: 1.55; color: var(--muted); }
+    .block ul { padding-left: 1.1em; display: grid; gap: 12px; }
+    .block li::marker { color: var(--line); }
+    .next { text-align: center; }
+    .next p { color: var(--muted); font-size: 15px; }
+    .next a { display: inline-block; margin-top: 8px; font-size: clamp(32px, 4.6vw, 52px); font-weight: 700; letter-spacing: -0.04em; color: var(--ink); }
+    .next a:hover { color: var(--link); text-decoration: none; }
   </style>
 
-  <section class="band cs-hero" aria-labelledby="cs-title">
+  <section class="cs-hero center">
     <div class="wrap">
-      <div>
-        <p><a href="../index.html#work">← All work</a></p>
-        <h1 id="cs-title" style="margin-top:20px">{p.title}</h1>
-        <p class="sum">{p.summary}</p>
-      </div>
-      <dl>
-        <div><dt>Status</dt><dd><span class={`status ${p.status}`}>{statusLabel[p.status]}</span></dd></div>
-        <div><dt>Role</dt><dd>{p.role}</dd></div>
-        <div><dt>When</dt><dd>{p.period}</dd></div>
-        {p.links.length > 0 && <div><dt>Links</dt><dd>{p.links.map((l, k) => <>{k > 0 && ' · '}<a href={l.href} rel="noopener">{l.label}</a></>)}</dd></div>}
-      </dl>
+      <a class="back" href="../index.html#work">‹ All work</a>
+      <p class="eyebrow rise">{p.role} · {p.period} · {statusLabel[p.status]}</p>
+      <h1 class="rise" style="--d:.08s">{p.title}</h1>
+      <p class="sub rise" style="--d:.16s">{p.summary}</p>
+      {p.links.length > 0 && (
+        <div class="links rise" style="--d:.24s">{p.links.map((l) => <a href={l.href} rel="noopener">{l.label.startsWith('Source') ? 'View the code' : `Visit ${l.label}`}</a>)}</div>
+      )}
     </div>
   </section>
 
-  <div class="band cs-body">
-    <div class="wrap">
-      {p.results && (
-        <div class="row"><h2>Results</h2><div class="body nums">{p.results.map((r) => <div><strong>{r.value}</strong><span>{r.label}</span></div>)}</div></div>
-      )}
-      {p.problem && (<div class="row"><h2>Why it exists</h2><div class="body"><p>{p.problem}</p></div></div>)}
-      <div class="row"><h2>What I built</h2><div class="body"><ul>{p.built.map((b) => <li>{b}</li>)}</ul></div></div>
-      {p.decisions && (<div class="row"><h2>Decisions I made</h2><div class="body"><ul>{p.decisions.map((d) => <li>{d}</li>)}</ul></div></div>)}
-      {showPress && (
-        <div class="row"><h2>Press credits</h2><div class="body"><p>Leaks I published as Schrödinger have been credited by {[...new Set(credits.map((c) => c.outlet))].join(', ')}. <a href="../index.html#press">See every article</a>.</p></div></div>
-      )}
-      <div class="row"><h2>Stack</h2><div class="body"><ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul></div></div>
-    </div>
-  </div>
+  {p.results && (
+    <section class="sec alt center">
+      <div class="wrap nums">
+        {p.results.map((r, k) => <div class="rise" style={`--d:${k * 0.1}s`}><strong>{r.value}</strong><span>{r.label}</span></div>)}
+      </div>
+    </section>
+  )}
 
-  <section class="band next">
+  <section class="sec">
+    <div class="wrap read">
+      {p.problem && (<div class="block rise"><h2>Why it exists.</h2><p>{p.problem}</p></div>)}
+      <div class="block rise"><h2>What I built.</h2><ul>{p.built.map((b) => <li>{b}</li>)}</ul></div>
+      {p.decisions && (<div class="block rise"><h2>Decisions I made.</h2><ul>{p.decisions.map((d) => <li>{d}</li>)}</ul></div>)}
+      {p.slug === 'phonefuturist' && (
+        <div class="block rise"><h2>In the press.</h2><p>Leaks I published as Schrödinger have been credited by {list(outlets)}. <a href="../index.html#press">Read the articles</a>.</p></div>
+      )}
+      <div class="block rise"><h2>Built with.</h2><p>{list(p.stack)}.</p></div>
+    </div>
+  </section>
+
+  <section class="sec alt next">
     <div class="wrap">
-      <p class="muted">Next project</p>
-      <a href={`./${next.slug}.html`}>{next.title} →</a>
+      <p>Next project</p>
+      <a href={`./${next.slug}.html`}>{next.title} ›</a>
     </div>
   </section>
 </Base>
